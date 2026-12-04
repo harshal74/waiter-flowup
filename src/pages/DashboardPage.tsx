@@ -37,7 +37,7 @@ export default function DashboardPage() {
   const myOrdersToday = orders.filter(o =>
     o.status === 'COMPLETED' &&
     new Date(o.createdAt) >= today &&
-    (o as any).servedBy === myId
+    String((o as any).servedBy) === String(myId)
   );
   const myRevenueToday = myOrdersToday.reduce((s, o) => s + (o.totalAmount || 0), 0);
 
