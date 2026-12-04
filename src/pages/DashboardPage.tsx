@@ -31,6 +31,16 @@ export default function DashboardPage() {
   const preparing = orders.filter(o => o.status === 'PREPARING');
   const ready     = orders.filter(o => o.status === 'READY');
 
+  // My Stats — today's completed orders served by this staff member
+  const myId = staff?._id;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const myOrdersToday = orders.filter(o =>
+    o.status === 'COMPLETED' &&
+    new Date(o.createdAt) >= today &&
+    (o as any).servedBy === myId
+  );
+  const myRevenueToday = myOrdersToday.reduce((s, o) => s + (o.totalAmount || 0), 0);
+
   const stats = [
     { label: 'Active Orders',  value: active.length,    icon: ShoppingBag, color: 'text-blue-400',   bg: 'bg-blue-500/10'   },
     { label: 'Pending',        value: pending.length,   icon: Clock,       color: 'text-amber-400',  bg: 'bg-amber-500/10'  },
@@ -71,6 +81,24 @@ export default function DashboardPage() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* My Stats */}
+      <div className="card overflow-hidden">
+        <div className="px-5 py-4 border-b border-gray-700">
+          <h2 className="font-semibold text-white">My Stats Today</h2>
+          <p className="text-xs text-gray-400 mt-0.5">Orders you served today</p>
+        </div>
+        <div className="grid grid-cols-2 divide-x divide-gray-700">
+          <div className="p-5 text-center">
+            <p className="text-3xl font-bold text-white">{myOrdersToday.length}</p>
+            <p className="text-xs text-gray-400 mt-1">Orders Served</p>
+          </div>
+          <div className="p-5 text-center">
+            <p className="text-3xl font-bold text-green-400">₹{myRevenueToday.toFixed(0)}</p>
+            <p className="text-xs text-gray-400 mt-1">Revenue Served</p>
+          </div>
+        </div>
       </div>
 
       {/* Recent active orders */}
