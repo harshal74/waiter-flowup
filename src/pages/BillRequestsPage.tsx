@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { socket } from '../context/SocketContext';
-import { Receipt, Loader2, ChevronDown, ChevronUp, CheckCircle, XCircle, MessageCircle, Search, RefreshCw, X, AlertCircle, CalendarCheck } from 'lucide-react';
+import { Receipt, Loader2, ChevronDown, ChevronUp, CheckCircle, XCircle, MessageCircle, Search, RefreshCw, X, AlertCircle, CalendarCheck, Printer } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import toast from 'react-hot-toast';
 import API from '../lib/api';
@@ -9,6 +9,7 @@ import type { Order, Bill } from '../types';
 import { SplitEditor, SplitPayments, isSplitBill, type SplitRequest, type PayMethod } from '../components/SplitBill';
 import { PendingBills, type PendingBill } from '../components/PendingBills';
 import { Split } from 'lucide-react';
+import { printReceipt } from '../lib/printReceipt';
 
 // UPI deep-link builder — data comes from DB via API, never from env
 function buildUpiUrl(upiId: string, amount: number, restaurantName: string): string {
@@ -671,6 +672,18 @@ export default function BillRequestsPage() {
                     ? <Loader2 className="w-4 h-4 animate-spin" />
                     : <><XCircle className="w-4 h-4" /> Cancel</>
                   }
+                </button>
+                {/* Print receipt */}
+                <button
+                  onClick={() => printReceipt(
+                    { ...bill, customerName: activeBill.customer?.name, customerMobile: activeBill.customer?.mobile },
+                    restaurantName, upiId,
+                    () => toast.error('Allow pop-ups to print.')
+                  )}
+                  className="btn-secondary px-3"
+                  title="Print receipt"
+                >
+                  <Printer className="w-4 h-4" />
                 </button>
                 {/* Split bills close automatically when the last split is paid */}
                 {!split && (
