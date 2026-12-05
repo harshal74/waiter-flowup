@@ -125,6 +125,57 @@ export default function BillRequestsPage() {
   const [customerSearch, setCustomerSearch] = useState('');
   const [tableSearch,    setTableSearch]    = useState('');
 
+  // ── Quick order lookup by order # or mobile ──────────────────
+  const [orderQuery,   setOrderQuery]   = useState('');
+  const [orderResults, setOrderResults] = useState<Order[]>([]);
+  const [orderSearchRef] = useState(() => ({ current: null as HTMLDivElement | null }));
+  const orderTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (orderSearchRef.current && !orderSearchRef.current.contains(e.target as Node)) {
+        setOrderResults([]);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [orderSearchRef]);
+
+  const handleOrderSearch = (val: string) => {
+    setOrderQuery(val);
+    if (orderTimeout.current) clearTimeout(orderTimeout.current);
+    if (!val.trim()) { setOrderResults([]); return; }
+    orderTimeout.current = setTimeout(async () => {
+      try {
+        const res = await API.get('/orders/search', { params: { q: val.trim() } });
+        setOrderResults((res.data.data || []).slice(0, 8));
+      } catch { setOrderResults([]); }
+    }, 300);
+  };
+
+  // ── Quick order # lookup (find any order across all statuses) ──
+  const [orderNumSearch,  setOrderNumSearch]  = useState('');
+  const [orderNumResults, setOrderNumResults] = useState<Order[]>([]);
+  const [orderNumLoading, setOrderNumLoading] = useState(false);
+  const orderNumRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handleOrderNumSearch = useCallback((val: string) => {
+    setOrderNumSearch(val);
+    if (orderNumRef.current) clearTimeout(orderNumRef.current);
+    if (!val.trim()) { setOrderNumResults([]); return; }
+    orderNumRef.current = setTimeout(async () => {
+      setOrderNumLoading(true);
+      try {
+        const res = await API.get('/staff/orders', { params: { status: undefined } });
+        const q = val.trim().toLowerCase();
+        const matched = (res.data.data || []).filter((o: Order) =>
+          o.orderNumber?.toLowerCase().includes(q)
+        ).slice(0, 8);
+        setOrderNumResults(matched);
+      } catch { setOrderNumResults([]); }
+      finally { setOrderNumLoading(false); }
+    }, 300);
+  }, []);
+
   const fetchOrders = useCallback(async (opts?: { silent?: boolean }) => {
     if (opts?.silent) setRefreshing(true);
     else              setLoading(true);
@@ -357,6 +408,39 @@ export default function BillRequestsPage() {
 
         {/* Search & filter bar */}
         <div className="flex flex-col sm:flex-row gap-2">
+          {/* Quick order # / mobile lookup */}
+          <div className="relative flex-1" ref={(el) => { orderSearchRef.current = el; }}>
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+            <input
+              type="text"
+              value={orderQuery}
+              onChange={e => handleOrderSearch(e.target.value)}
+              placeholder="Order # or mobile…"
+              className="input pl-9 text-sm py-2 w-full"
+            />
+            {orderQuery && (
+              <button onClick={() => { setOrderQuery(''); setOrderResults([]); }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {orderResults.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-1 bg-gray-800 border border-gray-700 rounded-xl shadow-xl z-30 max-h-56 overflow-y-auto">
+                {orderResults.map(o => (
+                  <div key={o._id} className="flex items-center gap-3 px-3 py-2.5 hover:bg-gray-700 cursor-pointer border-b border-gray-700 last:border-0"
+                    onClick={() => { setOrderQuery(''); setOrderResults([]); setCustomerSearch(o.customerId?.name || ''); }}>
+                    <span className="font-mono text-xs text-primary-400 font-bold">#{o.orderNumber}</span>
+                    <span className="text-sm text-gray-200 truncate flex-1">{o.customerId?.name || 'Guest'}</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                      o.status === 'COMPLETED' ? 'bg-green-900/40 text-green-400' :
+                      o.status === 'PENDING'   ? 'bg-amber-900/40 text-amber-400' :
+                      'bg-gray-700 text-gray-400'}`}>{o.status}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Customer name search */}
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
