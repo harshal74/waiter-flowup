@@ -133,11 +133,12 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
   // ── Initial data load ──────────────────────────────────────────
   useEffect(() => {
-    API.get('/staff/orders').then(res => {
+    // Load only READY orders — the endpoint supports ?status=READY
+    // Loading all orders (no filter) misses READY orders beyond the first
+    // page when there are many orders, causing the badge to show 0.
+    API.get('/staff/orders?status=READY&limit=100').then(res => {
       const orders: Order[] = res.data.data || [];
-      setReadyOrderIds(
-        new Set(orders.filter(o => o.status === 'READY').map(o => o._id)),
-      );
+      setReadyOrderIds(new Set(orders.map(o => o._id)));
     }).catch(() => {});
 
     API.get('/waiter-requests').then(res => {
