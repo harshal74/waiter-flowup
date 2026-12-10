@@ -3,6 +3,7 @@ import { User, Loader2, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import API from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { ProfileImageUpload } from '../components/ProfileImageUpload';
 
 export default function ProfilePage() {
   const { staff, updateStaff } = useAuth();
@@ -85,12 +86,11 @@ export default function ProfilePage() {
               onChange={e => setMobile(e.target.value)} placeholder="+91 XXXXXXXXXX" disabled={saving} />
           </div>
 
-          <div>
-            <label className="label">Profile Image URL</label>
-            <input type="url" className="input" value={imgUrl}
-              onChange={e => setImgUrl(e.target.value)}
-              placeholder="https://example.com/photo.jpg" disabled={saving} />
-          </div>
+          <ProfileImageUpload
+            value={imgUrl}
+            onChange={setImgUrl}
+            staffId={staff?._id}
+          />
 
           {error && (
             <p className="text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">
