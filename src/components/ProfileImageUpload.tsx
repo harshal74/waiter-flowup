@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Upload, X, Link as LinkIcon, Loader2, User } from 'lucide-react';
+import { Upload, X, Link as LinkIcon, Loader2, User, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import API from '../lib/api';
 
@@ -26,6 +26,7 @@ export function ProfileImageUpload({ value, onChange, staffId }: ProfileImageUpl
   const [uploading, setUploading] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlDraft, setUrlDraft] = useState('');
+  const [previewError, setPreviewError] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -49,6 +50,7 @@ export function ProfileImageUpload({ value, onChange, staffId }: ProfileImageUpl
       });
 
       if (res.data?.url) {
+        setPreviewError(false);
         onChange(res.data.url);
         toast.success('Image uploaded — press Save Changes to apply');
       } else {
@@ -72,6 +74,7 @@ export function ProfileImageUpload({ value, onChange, staffId }: ProfileImageUpl
       toast.error('Enter an image URL first.');
       return;
     }
+    setPreviewError(false);
     onChange(trimmed);
     setUrlDraft('');
     setShowUrlInput(false);
@@ -85,8 +88,15 @@ export function ProfileImageUpload({ value, onChange, staffId }: ProfileImageUpl
       {/* Preview + controls */}
       <div className="flex items-center gap-4">
         <div className="w-20 h-20 rounded-2xl overflow-hidden bg-primary-500/20 border border-white/10 flex items-center justify-center shrink-0">
-          {value
-            ? <img src={value} alt="Preview" className="w-full h-full object-cover" />
+          {value && !previewError
+            ? <img
+                src={value}
+                alt="Preview"
+                className="w-full h-full object-cover"
+                onError={() => setPreviewError(true)}
+              />
+            : value && previewError
+            ? <AlertCircle className="w-8 h-8 text-red-400" />
             : <User className="w-8 h-8 text-primary-400" />
           }
         </div>
@@ -116,7 +126,7 @@ export function ProfileImageUpload({ value, onChange, staffId }: ProfileImageUpl
             {value && (
               <button
                 type="button"
-                onClick={() => onChange('')}
+                onClick={() => { setPreviewError(false); onChange(''); }}
                 className="text-xs text-red-400 hover:underline inline-flex items-center gap-1"
               >
                 <X className="w-3.5 h-3.5" /> Remove
@@ -151,8 +161,14 @@ export function ProfileImageUpload({ value, onChange, staffId }: ProfileImageUpl
 
       <p className="text-xs text-gray-500">
         JPEG, PNG, WebP or GIF · max 5 MB · converted to WebP automatically.
+        Animated GIFs are saved as a static first-frame image.
         Press <strong>Save Changes</strong> to apply the new image to your profile.
       </p>
+      {previewError && value && (
+        <p className="text-xs text-red-400">
+          Preview failed to load — the URL may be broken. Replace or remove the image.
+        </p>
+      )}
     </div>
   );
 }
