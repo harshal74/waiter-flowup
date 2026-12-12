@@ -29,6 +29,7 @@ API.interceptors.response.use(
 
     if (isAuthFailure) {
       localStorage.removeItem('flowup_staff_token');
+      localStorage.removeItem('flowup_staff_user');
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
       }
