@@ -1,9 +1,24 @@
-import { useState, FormEvent } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { User, Loader2, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import API from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { ProfileImageUpload } from '../components/ProfileImageUpload';
+
+/** Profile avatar display — falls back to User icon on any load failure. */
+function ProfileAvatar({ src, name }: { src?: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [src]);
+  if (!src || failed) return <User className="w-8 h-8 text-primary-400" />;
+  return (
+    <img
+      src={src}
+      alt={name}
+      className="w-full h-full object-cover"
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 export default function ProfilePage() {
   const { staff, updateStaff } = useAuth();
@@ -50,10 +65,7 @@ export default function ProfilePage() {
       {/* Avatar card */}
       <div className="card p-6 flex items-center gap-4">
         <div className="w-16 h-16 rounded-2xl overflow-hidden bg-primary-500/20 flex items-center justify-center shrink-0">
-          {staff?.profileImage
-            ? <img src={staff.profileImage} alt={staff.name} className="w-full h-full object-cover" />
-            : <User className="w-8 h-8 text-primary-400" />
-          }
+          <ProfileAvatar src={staff?.profileImage} name={staff?.name ?? ''} />
         </div>
         <div>
           <p className="font-bold text-white text-lg">{staff?.name}</p>

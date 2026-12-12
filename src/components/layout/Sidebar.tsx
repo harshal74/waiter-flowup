@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, ChefHat, CheckSquare, BellRing,
@@ -7,6 +8,36 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { useRestaurant } from '../../context/RestaurantContext';
 import type { StaffRole } from '../../types';
+
+/** Restaurant logo with Utensils fallback for the waiter sidebar. */
+function SidebarLogo({ src, alt }: { src?: string; alt: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [src]);
+  if (!src || failed) return <Utensils className="w-5 h-5 text-white" />;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="w-full h-full object-cover"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+/** Staff mini-avatar in the sidebar badge — falls back to initial-letter. */
+function SidebarStaffAvatar({ src, name }: { src?: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [src]);
+  if (!src || failed) return <>{name.charAt(0).toUpperCase()}</>;
+  return (
+    <img
+      src={src}
+      alt={name}
+      className="w-full h-full object-cover"
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 interface NavItem {
   to: string;
@@ -77,7 +108,7 @@ export default function Sidebar({ open, onClose }: Props) {
         <div className="flex items-center gap-3 px-5 py-5 border-b border-gray-200 dark:border-gray-800">
           <div className="w-9 h-9 rounded-xl bg-primary-500 flex items-center justify-center overflow-hidden shrink-0">
             {restaurant?.restaurantLogo
-              ? <img src={restaurant.restaurantLogo} alt={restaurant.restaurantName} className="w-full h-full object-cover" />
+              ? <SidebarLogo src={restaurant.restaurantLogo} alt={restaurant.restaurantName} />
               : <Utensils className="w-5 h-5 text-white" />
             }
           </div>
@@ -96,7 +127,7 @@ export default function Sidebar({ open, onClose }: Props) {
                           flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-primary-500/20 text-primary-400 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden">
               {staff.profileImage
-                ? <img src={staff.profileImage} alt={staff.name} className="w-full h-full object-cover" />
+                ? <SidebarStaffAvatar src={staff.profileImage} name={staff.name} />
                 : staff.name.charAt(0).toUpperCase()
               }
             </div>
