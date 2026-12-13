@@ -38,6 +38,9 @@ export function ProfileImageUpload({ value, onChange, staffId }: ProfileImageUpl
       return;
     }
 
+    // Capture the current URL before it is overwritten — needed for R2 cleanup
+    const previousUrl = value;
+
     setUploading(true);
     try {
       const fd = new FormData();
@@ -50,9 +53,13 @@ export function ProfileImageUpload({ value, onChange, staffId }: ProfileImageUpl
       });
 
       if (res.data?.url) {
+        // Delete the previous R2 profile image now that the new one is ready.
+        if (previousUrl) {
+          API.delete('/upload/staff', { data: { url: previousUrl } }).catch(() => {});
+        }
         setPreviewError(false);
         onChange(res.data.url);
-        toast.success('Image uploaded — press Save Changes to apply');
+        toast.success('Image replaced — press Save Changes to apply');
       } else {
         toast.error('Upload succeeded but no URL was returned.');
       }
