@@ -127,10 +127,10 @@ export function ProfileImageUpload({ value, onChange, staffId }: ProfileImageUpl
               <button
                 type="button"
                 onClick={() => {
-                  // Delete from R2 immediately if it is an R2-owned URL
                   API.delete('/upload/staff', { data: { url: value } }).catch(() => {});
                   setPreviewError(false);
                   onChange('');
+                  toast.success('Image removed');
                 }}
                 className="text-xs text-red-400 hover:underline inline-flex items-center gap-1"
               >
