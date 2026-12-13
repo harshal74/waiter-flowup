@@ -126,7 +126,12 @@ export function ProfileImageUpload({ value, onChange, staffId }: ProfileImageUpl
             {value && (
               <button
                 type="button"
-                onClick={() => { setPreviewError(false); onChange(''); }}
+                onClick={() => {
+                  // Delete from R2 immediately if it is an R2-owned URL
+                  API.delete('/upload/staff', { data: { url: value } }).catch(() => {});
+                  setPreviewError(false);
+                  onChange('');
+                }}
                 className="text-xs text-red-400 hover:underline inline-flex items-center gap-1"
               >
                 <X className="w-3.5 h-3.5" /> Remove
