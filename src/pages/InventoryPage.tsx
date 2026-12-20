@@ -23,7 +23,9 @@ const emptyForm = {
   currentQuantity: '', minimumQuantity: '', purchasePrice: '', supplier: '',
 };
 
-const isLow = (m: RawMaterial) => m.currentQuantity <= m.minimumQuantity;
+// Same rule as the admin app and the backend: minimumQuantity = 0 means
+// "no threshold set", so the material is never flagged LOW.
+const isLow = (m: RawMaterial) => m.minimumQuantity > 0 && m.currentQuantity <= m.minimumQuantity;
 
 export default function InventoryPage() {
   const [materials, setMaterials] = useState<RawMaterial[]>([]);
@@ -61,7 +63,9 @@ export default function InventoryPage() {
     if (purchaseUnitPrice !== '') {
       const p = Number(purchaseUnitPrice);
       if (!Number.isFinite(p) || p < 0) { toast.error('Unit price cannot be negative'); return; }
-      body.unitPrice = p;
+      // A price of 0 means "not entered" — keep the material's current price.
+      // (The backend only accepts a unit price greater than 0.)
+      if (p > 0) body.unitPrice = p;
     }
     setPurchasing(true);
     try {
