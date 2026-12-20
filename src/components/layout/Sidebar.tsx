@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, ChefHat, CheckSquare, BellRing,
-  Receipt, Table2, User, LogOut, Utensils, Monitor, Package,
+  Receipt, Table2, User, LogOut, Utensils, Monitor, Package, Trash2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
@@ -57,6 +57,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/bill-requests', label: 'Bill Requests',  icon: Receipt,         roles: ['ADMIN','WAITER'] },
   { to: '/tables',        label: 'Tables',         icon: Table2,          roles: ['ADMIN','WAITER','ASSISTANT'] },
   { to: '/inventory',     label: 'Inventory',      icon: Package,         roles: ['ADMIN','ASSISTANT'] },
+  { to: '/wastage',       label: 'Wastage',        icon: Trash2,          roles: ['ADMIN','ASSISTANT'] },
   { to: '/profile',       label: 'Profile',        icon: User,            roles: ['ADMIN','CHEF','WAITER','ASSISTANT'] },
 ];
 

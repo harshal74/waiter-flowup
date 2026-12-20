@@ -19,6 +19,7 @@ import TablesPage       from './pages/TablesPage';
 import ProfilePage      from './pages/ProfilePage';
 import KDSPage          from './pages/KDSPage';
 import InventoryPage    from './pages/InventoryPage';
+import WastagePage      from './pages/WastagePage';
 import StaffOrderPage   from './pages/StaffOrderPage';
 import RoleRoute        from './components/layout/RoleRoute';
 
@@ -46,6 +47,7 @@ export default function App() {
                 <Route path="/tables"        element={<TablesPage />} />
                 <Route path="/tables/:tableNumber/order" element={<RoleRoute roles={['ADMIN','WAITER','ASSISTANT']}><StaffOrderPage /></RoleRoute>} />
                 <Route path="/inventory"     element={<InventoryPage />} />
+                <Route path="/wastage"       element={<RoleRoute roles={['ADMIN','ASSISTANT']}><WastagePage /></RoleRoute>} />
                 <Route path="/kds"           element={<KDSPage />} />
                 <Route path="/profile"       element={<ProfilePage />} />
                 <Route path="/"              element={<Navigate to="/dashboard" replace />} />
