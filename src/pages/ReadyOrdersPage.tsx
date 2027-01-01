@@ -208,6 +208,9 @@ export default function ReadyOrdersPage() {
                     {order.landmark && (
                       <p className="text-xs text-blue-300 mt-0.5">📍 {order.landmark}</p>
                     )}
+                    {order.note && (
+                      <p className="text-xs text-amber-300 mt-1 italic">📝 {order.note}</p>
+                    )}
                   </div>
                 </div>
               )}
