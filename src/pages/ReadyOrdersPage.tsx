@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { CheckSquare, Clock, Loader2, MapPin, Table2, Phone, Navigation } from 'lucide-react';
 import toast from 'react-hot-toast';
 import API from '../lib/api';
-import { buildDirectionsLink } from '../lib/maps';
+import { buildDirectionsLink, buildIosOptions, detectPlatform } from '../lib/maps';
+import type { IosDirectionsOptions } from '../lib/maps';
+import IosMapsModal from '../components/IosMapsModal';
 import { socket } from '../context/SocketContext';
 import PaymentBadge from '../components/PaymentBadge';
 import type { Order, OrderStatus } from '../types';
@@ -17,6 +19,7 @@ export default function ReadyOrdersPage() {
   const [orders,  setOrders]  = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [acting,  setActing]  = useState<string | null>(null);
+  const [iosModal, setIosModal] = useState<IosDirectionsOptions | null>(null);
   const navigate = useNavigate();
 
   const fetchOrders = useCallback(async () => {
@@ -117,7 +120,26 @@ export default function ReadyOrdersPage() {
       address: order.address,
     });
 
+  const handleNavigate = (order: Order) => {
+    const target = {
+      latitude: order.deliveryLocation?.latitude,
+      longitude: order.deliveryLocation?.longitude,
+      address: order.address,
+    };
+    if (detectPlatform() === 'ios') {
+      const opts = buildIosOptions(target);
+      if (opts) { setIosModal(opts); return; }
+    }
+    const link = buildDirectionsLink(target);
+    if (link) {
+      if (link.newTab) window.open(link.href, '_blank', 'noopener,noreferrer');
+      else window.location.href = link.href;
+    }
+  };
+
   return (
+    <>
+    {iosModal && <IosMapsModal options={iosModal} onClose={() => setIosModal(null)} />}
     <div className="space-y-5">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-xl bg-green-500/20 flex items-center justify-center">
@@ -245,14 +267,14 @@ export default function ReadyOrdersPage() {
                       </button>
                     )}
 
-                    {directions ? (
-                      <a
-                        href={directions.href}
-                        {...(directions.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    {(directions || detectPlatform() === 'ios') ? (
+                      <button
+                        type="button"
+                        onClick={() => handleNavigate(order)}
                         className="btn-secondary flex items-center justify-center gap-1.5 text-sm py-2.5"
                       >
                         <Navigation className="w-4 h-4" /> Navigate
-                      </a>
+                      </button>
                     ) : (
                       <button disabled className="btn-secondary opacity-50 text-sm py-2.5 cursor-not-allowed">
                         <Navigation className="w-4 h-4" /> No Address
@@ -290,5 +312,6 @@ export default function ReadyOrdersPage() {
         </div>
       )}
     </div>
+    </>
   );
 }
