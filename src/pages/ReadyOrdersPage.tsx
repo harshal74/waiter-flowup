@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CheckSquare, Clock, Loader2, MapPin, Table2, Phone, Navigation } from 'lucide-react';
 import toast from 'react-hot-toast';
 import API from '../lib/api';
+import { buildDirectionsUrl } from '../lib/maps';
 import { socket } from '../context/SocketContext';
 import PaymentBadge from '../components/PaymentBadge';
 import type { Order, OrderStatus } from '../types';
@@ -109,14 +110,12 @@ export default function ReadyOrdersPage() {
     }
   };
 
-  const buildMapsUrl = (order: Order) => {
-    // Use exact GPS coordinates if available (much more accurate for navigation)
-    if (order.deliveryLocation?.latitude && order.deliveryLocation?.longitude) {
-      return `https://www.google.com/maps/dir/?api=1&destination=${order.deliveryLocation.latitude},${order.deliveryLocation.longitude}`;
-    }
-    // Fallback to text address
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.address || '')}`;
-  };
+  const buildMapsUrl = (order: Order) =>
+    buildDirectionsUrl({
+      latitude: order.deliveryLocation?.latitude,
+      longitude: order.deliveryLocation?.longitude,
+      address: order.address,
+    }) || '#';
 
   return (
     <div className="space-y-5">
