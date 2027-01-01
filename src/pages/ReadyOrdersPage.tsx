@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CheckSquare, Clock, Loader2, MapPin, Table2, Phone, Navigation } from 'lucide-react';
 import toast from 'react-hot-toast';
 import API from '../lib/api';
-import { buildDirectionsUrl } from '../lib/maps';
+import { buildDirectionsLink } from '../lib/maps';
 import { socket } from '../context/SocketContext';
 import PaymentBadge from '../components/PaymentBadge';
 import type { Order, OrderStatus } from '../types';
@@ -110,12 +110,12 @@ export default function ReadyOrdersPage() {
     }
   };
 
-  const buildMapsUrl = (order: Order) =>
-    buildDirectionsUrl({
+  const getDirections = (order: Order) =>
+    buildDirectionsLink({
       latitude: order.deliveryLocation?.latitude,
       longitude: order.deliveryLocation?.longitude,
       address: order.address,
-    }) || '#';
+    });
 
   return (
     <div className="space-y-5">
@@ -147,6 +147,7 @@ export default function ReadyOrdersPage() {
             const isDispatched   = order.status === 'OUT_FOR_DELIVERY';
             const tableNum       = order.tableNumber;
             const address        = order.address;
+            const directions     = getDirections(order);
             const customerMobile = order.customerId?.mobile;
             const customerName   = order.customerId?.name;
 
@@ -244,11 +245,10 @@ export default function ReadyOrdersPage() {
                       </button>
                     )}
 
-                    {address ? (
+                    {directions ? (
                       <a
-                        href={buildMapsUrl(order)}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href={directions.href}
+                        {...(directions.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                         className="btn-secondary flex items-center justify-center gap-1.5 text-sm py-2.5"
                       >
                         <Navigation className="w-4 h-4" /> Navigate
