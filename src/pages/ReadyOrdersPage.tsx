@@ -205,6 +205,9 @@ export default function ReadyOrdersPage() {
                     <p className="text-sm text-white font-medium leading-snug">
                       {address || 'Address not provided'}
                     </p>
+                    {order.landmark && (
+                      <p className="text-xs text-blue-300 mt-0.5">📍 {order.landmark}</p>
+                    )}
                   </div>
                 </div>
               )}
